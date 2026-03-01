@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Country News App</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+    }
+
+    header {
+        background: #111;
+        color: white;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .controls {
+        text-align: center;
+        margin: 20px;
+    }
+
+    select, button {
+        padding: 10px 15px;
+        font-size: 16px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        background: #ff4b2b;
+        color: white;
+        border: none;
+        cursor: pointer;
+        margin-left: 10px;
+    }
+
+    button:hover {
+        background: #e63e1d;
+    }
+
+    .news-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: 0.3s;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .card img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        background-color: #ddd;
+    }
+
+    .card-content {
+        padding: 15px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card h3 {
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    .card p {
+        font-size: 14px;
+        color: #555;
+        flex: 1;
+    }
+
+    .card a {
+        margin-top: 15px;
+        color: #ff4b2b;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .loading {
+        text-align: center;
+        font-size: 18px;
+        margin-top: 20px;
+    }
+</style>
+
+</head>
+<body>
+
+<header>
+    <h1>📰 Country News App</h1>
+</header>
+
+<div class="controls">
+    <select id="country">
+        <option value="us">United States</option>
+        <option value="in">India</option>
+        <option value="gb">United Kingdom</option>
+        <option value="au">Australia</option>
+        <option value="ca">Canada</option>
+        <option value="de">Germany</option>
+        <option value="fr">France</option>
+    </select>
+    <button onclick="getNews()">Get News</button>
+</div>
+
+<div class="loading" id="loading"></div>
+<div class="news-container" id="newsContainer"></div>
+
+<script>
+    const apiKey = "3790484be2bc42e2aef7f5a9f244df2f";
+
+    function getNews() {
+        const country = document.getElementById("country").value;
+        const url = `https://newsapi.org/v2/top-headlines?country=${country}&apiKey=${apiKey}`;
+
+        const container = document.getElementById("newsContainer");
+        const loading = document.getElementById("loading");
+
+        container.innerHTML = "";
+        loading.innerHTML = "Loading news...";
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                loading.innerHTML = "";
+
+                if (data.status !== "ok") {
+                    container.innerHTML = "<p>Error fetching news.</p>";
+                    return;
+                }
+
+                data.articles.forEach(article => {
+
+                    const imageUrl = article.urlToImage && article.urlToImage.startsWith("http")
+                        ? article.urlToImage
+                        : "https://via.placeholder.com/400x220?text=No+Image";
+
+                    const card = document.createElement("div");
+                    card.className = "card";
+
+                    card.innerHTML = `
+                        <img src="${imageUrl}" 
+                             onerror="this.src='https://via.placeholder.com/400x220?text=No+Image'">
+                        <div class="card-content">
+                            <h3>${article.title}</h3>
+                            <p>${article.description || "No description available."}</p>
+                            <a href="${article.url}" target="_blank">Read More →</a>
+                        </div>
+                    `;
+
+                    container.appendChild(card);
+                });
+            })
+            .catch(error => {
+                loading.innerHTML = "";
+                container.innerHTML = "<p>Failed to load news.</p>";
+            });
+    }
+
+    window.onload = getNews;
+</script>
+
+</body>
+</html>

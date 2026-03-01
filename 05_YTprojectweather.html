@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Weather App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .weather-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            width: 350px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 80%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: #4facfe;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #00c6ff;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="weather-container">
+    <h2>🌦️ Weather App</h2>
+    <input type="text" id="locationInput" placeholder="Enter city name">
+    <br>
+    <button onclick="getWeather()">Get Weather</button>
+    <div class="result" id="weatherResult"></div>
+</div>
+
+<script>
+    function getWeather() {
+        const location = document.getElementById("locationInput").value;
+
+        if (location === "") {
+            alert("Please enter a city name!");
+            return;
+        }
+
+        const apiKey = "cb7e01c2a7dc4726851133635262702";
+        const url = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${location}&aqi=yes`;
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    document.getElementById("weatherResult").innerHTML = 
+                        `<p style="color:red;">City not found!</p>`;
+                } else {
+                    const temp = data.current.temp_c;
+                    const condition = data.current.condition.text;
+                    const city = data.location.name;
+                    const country = data.location.country;
+
+                    document.getElementById("weatherResult").innerHTML = `
+                        <p><strong>Location:</strong> ${city}, ${country}</p>
+                        <p><strong>Temperature:</strong> ${temp} °C</p>
+                        <p><strong>Condition:</strong> ${condition}</p>
+                    `;
+                }
+            })
+            .catch(error => {
+                document.getElementById("weatherResult").innerHTML = 
+                    `<p style="color:red;">Error fetching data!</p>`;
+            });
+    }
+</script>
+
+</body>
+</html>
